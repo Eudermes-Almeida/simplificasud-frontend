@@ -119,6 +119,10 @@
   background: #f59e0b;
 }
 
+.rx-pizza3d-cor-recemchegado {
+  background: #7c3aed;
+}
+
 .rx-pizza3d-texto {
   display: flex;
   flex-direction: column;

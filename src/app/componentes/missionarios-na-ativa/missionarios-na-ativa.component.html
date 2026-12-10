@@ -99,7 +99,22 @@
         </button>
       </div>
 
-      <!-- 5. Homens -->
+      <!-- 5. Recém Chegado -->
+      <div class="rx-kpi-card">
+        <span class="rx-kpi-icon"><i class="bi bi-house-heart-fill"></i></span>
+        <span class="rx-kpi-text">
+          <span class="rx-kpi-value">
+            {{ resumoMissionarios.recemChegado.valor }}
+            <small class="rx-kpi-pct">{{ resumoMissionarios.recemChegado.pct }}%</small>
+          </span>
+          <span class="rx-kpi-label">Recém Chegado</span>
+        </span>
+        <button type="button" class="rx-kpi-detalhar" (click)="detalharCard('recemChegado')">
+          Detalhes <i class="bi bi-arrow-right-short"></i>
+        </button>
+      </div>
+
+      <!-- 6. Homens -->
       <div class="rx-kpi-card">
         <span class="rx-kpi-icon"><i class="bi bi-person-fill"></i></span>
         <span class="rx-kpi-text">
@@ -111,7 +126,7 @@
         </span>
       </div>
 
-      <!-- 6. Mulheres -->
+      <!-- 7. Mulheres -->
       <div class="rx-kpi-card">
         <span class="rx-kpi-icon"><i class="bi bi-person-dress"></i></span>
         <span class="rx-kpi-text">
@@ -218,7 +233,7 @@
       <div class="card-body p-4">
 
         <h4 class="text-center text-uppercase mb-4 fw-bold text-primary tracking-wide">
-          No Campo x Sede da Igreja x Preenchendo
+          Situação dos missionários
         </h4>
 
         <div class="rx-pizza3d-wrap">
@@ -255,6 +270,16 @@
               <span class="rx-pizza3d-valor">
                 {{ resumoMissionarios.preenchendo.valor }}
                 <small>({{ resumoMissionarios.preenchendo.pct }}%)</small>
+              </span>
+            </span>
+          </div>
+          <div class="rx-pizza3d-item">
+            <span class="rx-pizza3d-cor rx-pizza3d-cor-recemchegado"></span>
+            <span class="rx-pizza3d-texto">
+              <span class="rx-pizza3d-label">Recém Chegado</span>
+              <span class="rx-pizza3d-valor">
+                {{ resumoMissionarios.recemChegado.valor }}
+                <small>({{ resumoMissionarios.recemChegado.pct }}%)</small>
               </span>
             </span>
           </div>

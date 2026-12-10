@@ -19,7 +19,7 @@ interface MissionarioDetalhe {
 // Chave de cada card de KPI do Resumo que também funciona como filtro da aba Detalhes
 // (null = sem filtro, mostra todo mundo) — mesmo padrão de
 // homens-avancando-sacerdocio.component.ts/recem-conversos.component.ts.
-type FiltroDetalhe = 'noCampo' | 'sedeIgreja' | 'preenchendo' | null;
+type FiltroDetalhe = 'noCampo' | 'sedeIgreja' | 'preenchendo' | 'recemChegado' | null;
 
 @Component({
   selector: 'app-missionarios-na-ativa',
@@ -42,12 +42,14 @@ export class MissionariosNaAtivaComponent implements OnChanges {
 
   // Fonte única dos KPIs do card de Resumo — todos derivados da lista bruta vinda da API,
   // recalculados a cada busca (ver buscarDados/calcularResumo). Quebra por "status"
-  // (No Campo / Sede da Igreja / Preenchendo), confirmada com o usuário via AskUserQuestion.
+  // (No Campo / Sede da Igreja / Preenchendo / Recém Chegado), confirmada com o usuário via
+  // AskUserQuestion. "Recém Chegado" entrou na planilha de 10/12/2026 (missionário que acabou de voltar).
   resumoMissionarios = {
     total: { valor: 0, pct: 100 },
     noCampo: { valor: 0, pct: 0 },
     sedeIgreja: { valor: 0, pct: 0 },
     preenchendo: { valor: 0, pct: 0 },
+    recemChegado: { valor: 0, pct: 0 },
     homens: { valor: 0, pct: 0 },
     mulheres: { valor: 0, pct: 0 },
   };
@@ -63,6 +65,7 @@ export class MissionariosNaAtivaComponent implements OnChanges {
     noCampo: 'No Campo',
     sedeIgreja: 'Sede da Igreja',
     preenchendo: 'Preenchendo',
+    recemChegado: 'Recém Chegado',
   };
 
   constructor(private raioxApiService: RaioxApiService) {}
@@ -99,6 +102,7 @@ export class MissionariosNaAtivaComponent implements OnChanges {
     const noCampo = dados.filter(d => d.status === 'No Campo').length;
     const sedeIgreja = dados.filter(d => d.status === 'Sede da Igreja').length;
     const preenchendo = dados.filter(d => d.status === 'Preenchendo').length;
+    const recemChegado = dados.filter(d => d.status === 'Recém Chegado').length;
     const homens = dados.filter(d => d.sexo === 'M').length;
     const mulheres = dados.filter(d => d.sexo === 'F').length;
 
@@ -107,6 +111,7 @@ export class MissionariosNaAtivaComponent implements OnChanges {
       noCampo: { valor: noCampo, pct: pct(noCampo) },
       sedeIgreja: { valor: sedeIgreja, pct: pct(sedeIgreja) },
       preenchendo: { valor: preenchendo, pct: pct(preenchendo) },
+      recemChegado: { valor: recemChegado, pct: pct(recemChegado) },
       homens: { valor: homens, pct: pct(homens) },
       mulheres: { valor: mulheres, pct: pct(mulheres) },
     };
@@ -148,7 +153,7 @@ export class MissionariosNaAtivaComponent implements OnChanges {
   }
 
   // "No Campo" é o único estado realmente "ativo" no sentido literal (servindo em campo agora);
-  // "Sede da Igreja" e "Preenchendo" não são estados negativos, só estágios diferentes do
+  // "Sede da Igreja", "Preenchendo" e "Recém Chegado" não são estados negativos, só estágios diferentes do
   // processo — por isso ambos caem em neutro, não em "negativo" (vermelho).
   statusClasse(status: string): string {
     return status === 'No Campo' ? 'rx-campo-positivo' : 'rx-campo-neutro';
@@ -164,8 +169,8 @@ export class MissionariosNaAtivaComponent implements OnChanges {
     this.abaAtiva = nomeDaAba;
   }
 
-  // Gráfico de pizza 3D (CSS puro, ver .html/.css) — No Campo x Sede da Igreja x Preenchendo,
-  // 3 fatias (diferente do padrão de 2 fatias usado em missionarios-retornados/
+  // Gráfico de pizza 3D (CSS puro, ver .html/.css) — No Campo x Sede da Igreja x Preenchendo x
+  // Recém Chegado, 4 fatias (diferente do padrão de 2 fatias usado em missionarios-retornados/
   // membros-adultos-solteiros). Os cortes em graus vêm direto das contagens brutas (não dos
   // percentuais já arredondados de resumoMissionarios), pra nunca deixar gap/sobreposição de
   // 1° na borda entre as cores por causa de arredondamento independente.
@@ -176,7 +181,8 @@ export class MissionariosNaAtivaComponent implements OnChanges {
     }
     const anguloNoCampo = (this.resumoMissionarios.noCampo.valor / total) * 360;
     const anguloSedeIgreja = anguloNoCampo + (this.resumoMissionarios.sedeIgreja.valor / total) * 360;
-    return `conic-gradient(#16a34a 0deg ${anguloNoCampo}deg, #2563eb ${anguloNoCampo}deg ${anguloSedeIgreja}deg, #f59e0b ${anguloSedeIgreja}deg 360deg)`;
+    const anguloPreenchendo = anguloSedeIgreja + (this.resumoMissionarios.preenchendo.valor / total) * 360;
+    return `conic-gradient(#16a34a 0deg ${anguloNoCampo}deg, #2563eb ${anguloNoCampo}deg ${anguloSedeIgreja}deg, #f59e0b ${anguloSedeIgreja}deg ${anguloPreenchendo}deg, #7c3aed ${anguloPreenchendo}deg 360deg)`;
   }
 
   // Lista efetivamente exibida na aba Detalhes — aplica o filtro do card clicado no Resumo
@@ -189,6 +195,8 @@ export class MissionariosNaAtivaComponent implements OnChanges {
         return this.detalhesMissionarios.filter(p => p.status === 'Sede da Igreja');
       case 'preenchendo':
         return this.detalhesMissionarios.filter(p => p.status === 'Preenchendo');
+      case 'recemChegado':
+        return this.detalhesMissionarios.filter(p => p.status === 'Recém Chegado');
       default:
         return this.detalhesMissionarios;
     }
